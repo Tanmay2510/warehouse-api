@@ -61,12 +61,33 @@ on Postgres. Deadline: 2026-12-01 23:59.
   - Usernames are unique regardless of case (migration 0002). Input serializers reject unknown
     fields (`core/serializers.StrictFieldsMixin`).
   - 54 tests pass; they use the MD5 hasher for speed. Smoke-tested on a live runserver.
+- Slice 3, warehouse read model (`warehouse` app):
+  - Models `Location`, `Pallet`, `StockMovement` and `Shuttle`. A `Pallet` row is one stay in the
+    warehouse: unloading clears `location` and sets `unloaded_at`, and the row is kept. The same
+    pallet number can be loaded again later as a new row.
+  - Database constraints:
+    - one pallet per location;
+    - pallet_number and barcode unique while in stock;
+    - quantity ≥ 1;
+    - in-stock and unloaded states consistent;
+    - exactly one transfer point, and it is A1;
+    - battery ≤ 100;
+    - at most one LOAD and one UNLOAD per pallet stay.
+  - Data migration 0002 creates the 25 locations and `SHUTTLE-01` (IDLE, 87%). It is idempotent
+    and part of the schema, not demo data.
+  - Endpoints (any role):
+    - `GET /api/warehouse/map/`: all 25 cells plus occupied, free and capacity, in a fixed
+      number of queries.
+    - `GET /api/locations/{code}/`: case-insensitive code, with full pallet detail.
+    - `GET /api/pallets/?status=in_stock|unloaded|all&q=&limit=&offset=`
+    - `GET /api/pallets/{id}/`
+    - `GET /api/shuttle/`
+  - 72 tests pass.
 
 ## In progress
 - —
 
 ## Todo
-3. Warehouse read model: models, locations/shuttle data migration, map, pallet detail and shuttle endpoints
 4. Load / unload services and endpoints, with conflict tests
 5. Dashboard summary + 7-day history
 6. `seed_demo` (idempotent), `evaluation.json`, optional SQLite-only reset

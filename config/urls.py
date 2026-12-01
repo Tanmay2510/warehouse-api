@@ -6,6 +6,7 @@ from core import views as core_views
 urlpatterns = [
     path("health/", core_views.health, name="health"),
     path("api/", include("accounts.urls")),
+    path("api/", include("warehouse.urls")),
     path("admin/", admin.site.urls),
 ]
 
