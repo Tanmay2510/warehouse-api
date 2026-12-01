@@ -30,14 +30,25 @@ on Postgres. Deadline: 2026-12-01 23:59.
 ## Done
 - Django project scaffold (`config/`, `core/`), pinned `requirements.txt`
 - Project docs: CLAUDE.md, context.md, DESIGN.md skeleton
+- Slice 1, settings & foundations:
+  - Settings come from environment variables (`config/env.py`). Database precedence is
+    `DATABASE_URL`, then `SQLITE_PATH`, then `./db.sqlite3`. SQLite runs in IMMEDIATE transaction
+    mode with a 20 s timeout.
+  - `DJANGO_SECRET_KEY` is required when `DATABASE_URL` is set. Without it locally, an ephemeral
+    random key is generated, so JWTs stop working after a restart.
+  - DRF uses JWT authentication, `IsAuthenticated` by default and JSON only. Access tokens last
+    15 min and refresh tokens 12 h. CORS origins come from `CORS_ALLOWED_ORIGINS`.
+  - `core/exceptions.py` returns the uniform error JSON. Services raise `ApiError` or `Conflict`
+    with a stable code. Unknown URLs and 500s also return JSON via handler404/handler500.
+  - `/health/` is public and returns 503 if the database doesn't answer.
+  - `accounts.User` has a `role` field (default AUDITOR, enforced by a DB check constraint), with
+    migration 0001.
+  - Added `.env.example`, `pytest.ini` and 19 tests.
 
 ## In progress
 - —
 
 ## Todo
-1. Settings & foundations: env-driven settings (move SECRET_KEY to env, DB from DATABASE_URL /
-   SQLITE_PATH, hosts, CORS), DRF + JWT config, exception handler, `/health/`, custom User + first
-   migration, `.env.example`, pytest config
 2. Auth & user admin: token/refresh/me, permission classes, user CRUD, set-password, deactivate
 3. Warehouse read model: models, locations/shuttle data migration, map, pallet detail and shuttle endpoints
 4. Load / unload services and endpoints, with conflict tests
