@@ -83,12 +83,35 @@ on Postgres. Deadline: 2026-12-01 23:59.
     - `GET /api/pallets/{id}/`
     - `GET /api/shuttle/`
   - 72 tests pass.
+- Slice 4, load / unload:
+  - Endpoints (technician or admin only; auditors get 403):
+    - `POST /api/operations/load/` with `{pallet_number, barcode, product_name, quantity, location}`
+      returns 201.
+    - `POST /api/operations/unload/` with `{location, pallet_id}` returns 200.
+    - Both return `{pallet, movement, summary}`.
+  - Validation:
+    - Strings are trimmed.
+    - pallet_number is upper-cased and limited to `[A-Z0-9._-]`, max 32.
+    - barcode keeps its case, `[A-Za-z0-9._-]`, max 64.
+    - product_name has whitespace collapsed and no control characters, max 120.
+    - quantity is a whole number from 1 to 100000.
+    - location is A1–E5 and case-insensitive. A1 is rejected as a destination.
+    - Unknown fields are rejected.
+  - 409 codes: `location_occupied`, `duplicate_pallet`, `duplicate_barcode`, `location_empty`,
+    `stale_state` (the pallet at the location is not the `pallet_id` the user saw),
+    `shuttle_unavailable` (shuttle in ERROR, OFFLINE or CHARGING) and `concurrent_update`.
+  - `warehouse/services.py` runs each operation in one transaction. It locks the shuttle, then
+    the location, then the pallet, so operations run one at a time. If a unique constraint is
+    violated (`IntegrityError`), the request gets the same specific 409.
+  - The SQLite test database is a file (`test_<name>`), so the two-thread race tests (two loads
+    into the same location, two unloads of the same pallet) use real locking. Both passed 5
+    runs in a row.
+  - 107 tests pass. A live round trip over HTTP worked.
 
 ## In progress
 - —
 
 ## Todo
-4. Load / unload services and endpoints, with conflict tests
 5. Dashboard summary + 7-day history
 6. `seed_demo` (idempotent), `evaluation.json`, optional SQLite-only reset
 7. README, fill DESIGN.md, hosted deploy

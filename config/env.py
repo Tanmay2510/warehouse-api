@@ -51,4 +51,7 @@ def database_config(environ, base_dir):
             # when the second one tries to upgrade a read lock.
             "transaction_mode": "IMMEDIATE",
         },
+        # File-backed test database (instead of shared in-memory) so concurrency tests
+        # exercise real SQLite locking across threads.
+        "TEST": {"NAME": name.with_name(f"test_{name.name}")},
     }
