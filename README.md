@@ -13,6 +13,7 @@ Playwright suite and the primary project documents live in the UI repository:
 | Hosted UI | https://warehouse-ui-ooz8.onrender.com |
 | Browser login | https://warehouse-ui-ooz8.onrender.com/login |
 | Design notes (API side) | [DESIGN.md](DESIGN.md) |
+| AI usage | [AI_USAGE.md](AI_USAGE.md) (copy of the UI repository's version) |
 
 ## Runtime
 

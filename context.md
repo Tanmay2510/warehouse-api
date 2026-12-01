@@ -190,6 +190,8 @@ on Postgres. Deadline: 2026-12-01 23:59.
     - the uniform error JSON appears on 400, 401 and 404;
     - foreign CORS origins are refused;
     - static files are served.
+- Added `AI_USAGE.md`, copied from the UI repository (which holds the primary version), with its
+  UI-relative links pointed at the UI repository. README links the UI repository and AI_USAGE.md.
 
 - UI deployed at https://warehouse-ui-ooz8.onrender.com, and the hosted `CORS_ALLOWED_ORIGINS` is
   set to it (checked: preflight allowed for that origin, refused for others). All three roles were
