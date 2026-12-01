@@ -10,10 +10,17 @@ on Postgres. Deadline: 2026-12-01 23:59.
 - **User model**: custom `accounts.User(AbstractUser)` with `role` ∈ {ADMIN, AUDITOR, TECHNICIAN},
   created before the first migration. Admins can create and assign only auditor or technician users;
   admins come from seeding. "Remove access" sets `is_active=False`, which keeps movement history
-  intact. An admin cannot deactivate or demote themselves.
-- **Auth**: simplejwt with a short access token (~15 min) and a refresh token. `/api/auth/me/` returns
-  the user and role. The user is loaded from the database on each request, so inactive users are
-  rejected straight away.
+  intact. Admin accounts are protected: through the API, no one can change an admin's role or
+  deactivate an admin, and an admin can change only their own password and name.
+- **Auth**: simplejwt with a 15 min access token and a 12 h refresh token. Refresh tokens rotate and
+  are blacklisted (token_blacklist app). Logout, deactivation and password resets revoke every refresh
+  token the user has. `/api/auth/me/` returns the user and role. The user is loaded from the database
+  on each request, so a deactivated user's access token stops working at once. After a password
+  reset, an existing access token stays valid until it expires (≤ 15 min). Login is throttled
+  (`LOGIN_THROTTLE_RATE`, default 60/minute per IP).
+- **Passwords**: 12–128 characters, no whitespace, plus Django's similarity, common-password and
+  numeric-only checks. Hashed with scrypt, because Django 6.1's PBKDF2 default measured about 2.4 s
+  per hash locally (≈3 s logins). Scrypt is ≈0.4 s here.
 - **Data model**: `Location` (25 fixed rows), `Pallet` (in stock while `location` is set),
   `StockMovement` (append-only LOAD/UNLOAD log) and `Shuttle` (identifier, status, battery_pct).
   Constraints: one in-stock pallet per location, and pallet_number and barcode are unique among
@@ -44,12 +51,21 @@ on Postgres. Deadline: 2026-12-01 23:59.
   - `accounts.User` has a `role` field (default AUDITOR, enforced by a DB check constraint), with
     migration 0001.
   - Added `.env.example`, `pytest.ini` and 19 tests.
+- Slice 2, auth & user admin:
+  - Endpoints: `POST /api/auth/token/` (returns access, refresh and user), `POST /api/auth/refresh/`,
+    `POST /api/auth/logout/` and `GET /api/auth/me/`.
+  - `/api/users/` (admin only): list, retrieve, create, PATCH (role and names), and the
+    `set-password/`, `deactivate/` and `reactivate/` actions. PUT and DELETE return 405.
+  - `accounts/permissions.py` has `IsAdmin`, `IsAuditorOrAdmin` and `IsTechnicianOrAdmin`.
+  - `accounts/services.py` makes every change in one transaction with the target row locked.
+  - Usernames are unique regardless of case (migration 0002). Input serializers reject unknown
+    fields (`core/serializers.StrictFieldsMixin`).
+  - 54 tests pass; they use the MD5 hasher for speed. Smoke-tested on a live runserver.
 
 ## In progress
 - —
 
 ## Todo
-2. Auth & user admin: token/refresh/me, permission classes, user CRUD, set-password, deactivate
 3. Warehouse read model: models, locations/shuttle data migration, map, pallet detail and shuttle endpoints
 4. Load / unload services and endpoints, with conflict tests
 5. Dashboard summary + 7-day history
