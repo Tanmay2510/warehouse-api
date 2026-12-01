@@ -1,14 +1,17 @@
 # warehouse-api
 
 The Django REST Framework API for the warehouse management take-home. The React UI, the
-Playwright suite and the primary project documents (`README.md`, `DESIGN.md`, `AI_USAGE.md`)
-live in the UI repository.
+Playwright suite and the primary project documents live in the UI repository:
+[README](https://github.com/Tanmay2510/warehouse-ui#readme),
+[DESIGN.md](https://github.com/Tanmay2510/warehouse-ui/blob/master/DESIGN.md) and
+[AI_USAGE.md](https://github.com/Tanmay2510/warehouse-ui/blob/master/AI_USAGE.md).
 
 | | |
 | --- | --- |
-| UI repository | _TODO: link_ |
+| UI repository | https://github.com/Tanmay2510/warehouse-ui |
 | Hosted API | https://warehouse-api-gfal.onrender.com (health: [`/health/`](https://warehouse-api-gfal.onrender.com/health/)) |
-| Hosted UI / login | _TODO: link_ |
+| Hosted UI | https://warehouse-ui-ooz8.onrender.com |
+| Browser login | https://warehouse-ui-ooz8.onrender.com/login |
 | Design notes (API side) | [DESIGN.md](DESIGN.md) |
 
 ## Runtime
@@ -151,6 +154,9 @@ Tests use a fast password hasher and a file-backed test database (`test_<db name
 3. When prompted, enter `CORS_ALLOWED_ORIGINS` (the hosted UI origin) and the three
    `EVAL_*_PASSWORD` values. Use different passwords, each 12–128 characters with no whitespace.
 4. When the deploy finishes, open `https://<service>.onrender.com/health/`.
+
+On the hosted demo, `CORS_ALLOWED_ORIGINS` is `https://warehouse-ui-ooz8.onrender.com`, the UI's
+Render static site. Other origins are refused.
 
 ## Known limitations
 

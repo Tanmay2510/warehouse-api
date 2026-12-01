@@ -191,11 +191,15 @@ on Postgres. Deadline: 2026-12-01 23:59.
     - foreign CORS origins are refused;
     - static files are served.
 
+- UI deployed at https://warehouse-ui-ooz8.onrender.com, and the hosted `CORS_ALLOWED_ORIGINS` is
+  set to it (checked: preflight allowed for that origin, refused for others). All three roles were
+  exercised on the hosted demo from the UI (2026-12-01). The README links the UI repository, the
+  hosted UI and the primary docs.
+
 ## In progress
 - —
 
 ## Todo
-- Hosted demo login (user): set all three `EVAL_*_PASSWORD` values in Render (the admin one was
-  still empty), then confirm the logins. Fill in the UI links in the README once the UI is deployed.
+- Hosted demo passwords (user): make sure all three `EVAL_*_PASSWORD` values in Render are
+  different and 12–128 characters, then confirm the logins.
 - Check on hosted Postgres: race behaviour and the partial unique indexes.
-- Copy or link DESIGN.md into the UI repository and write AI_USAGE.md there.
