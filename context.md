@@ -107,11 +107,26 @@ on Postgres. Deadline: 2026-12-01 23:59.
     into the same location, two unloads of the same pallet) use real locking. Both passed 5
     runs in a row.
   - 107 tests pass. A live round trip over HTTP worked.
+- Slice 5, dashboard (auditor or admin only; technicians get 403):
+  - `GET /api/dashboard/history/?days=7` (1–31): one point per UTC day, oldest first, ending
+    today. Each point has `occupied`, `free`, `loads`, `unloads` and `is_today`. The response
+    also includes the `definition`, `timezone` and `as_of`.
+    - occupied = loads minus unloads before the end of that day, replayed from `StockMovement`.
+      For today the cut-off is now, so today's point always equals the live map.
+    - Day ranges include the start and exclude the end. The whole response is one SQL
+      aggregate.
+  - `GET /api/dashboard/summary/`: occupied, free, % full, total quantity, stock by product,
+    the 5 longest-stored pallets, load and unload counts for today and the last 7 days, and
+    the 10 most recent movements.
+  - `GET /api/movements/?kind=&location=&limit=&offset=`: the movement log, newest first.
+  - Queries are in `warehouse/reports.py` and the views in `warehouse/dashboard.py`.
+  - Test timestamps are "now minus N whole days", so results don't depend on the time of
+    day. A fixed-clock test checks the midnight boundary.
+  - 124 tests pass. Checked live.
 
 ## In progress
 - —
 
 ## Todo
-5. Dashboard summary + 7-day history
 6. `seed_demo` (idempotent), `evaluation.json`, optional SQLite-only reset
 7. README, fill DESIGN.md, hosted deploy

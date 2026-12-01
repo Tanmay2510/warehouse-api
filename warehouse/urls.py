@@ -1,6 +1,6 @@
 from django.urls import path
 
-from warehouse import operations, views
+from warehouse import dashboard, operations, views
 
 urlpatterns = [
     path("warehouse/map/", views.WarehouseMapView.as_view(), name="warehouse-map"),
@@ -10,4 +10,7 @@ urlpatterns = [
     path("shuttle/", views.ShuttleView.as_view(), name="shuttle"),
     path("operations/load/", operations.LoadView.as_view(), name="operation-load"),
     path("operations/unload/", operations.UnloadView.as_view(), name="operation-unload"),
+    path("dashboard/summary/", dashboard.SummaryView.as_view(), name="dashboard-summary"),
+    path("dashboard/history/", dashboard.HistoryView.as_view(), name="dashboard-history"),
+    path("movements/", dashboard.MovementListView.as_view(), name="movement-list"),
 ]
