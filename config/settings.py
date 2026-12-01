@@ -10,7 +10,7 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
-from config.env import database_config, env_bool, env_list
+from config.env import cors_origins, database_config, env_bool, env_list
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENV = os.environ
@@ -144,7 +144,7 @@ SIMPLE_JWT = {
 # --- CORS / security ---------------------------------------------------------
 
 # The UI sends the JWT in the Authorization header, so no cookies cross origins.
-CORS_ALLOWED_ORIGINS = env_list(ENV, "CORS_ALLOWED_ORIGINS")
+CORS_ALLOWED_ORIGINS = cors_origins(ENV)
 CSRF_TRUSTED_ORIGINS = env_list(ENV, "CSRF_TRUSTED_ORIGINS")
 
 if IS_HOSTED:

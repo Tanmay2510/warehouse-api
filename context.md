@@ -123,10 +123,45 @@ on Postgres. Deadline: 2026-12-01 23:59.
   - Test timestamps are "now minus N whole days", so results don't depend on the time of
     day. A fixed-clock test checks the midnight boundary.
   - 124 tests pass. Checked live.
+- Slice 6, seeding & evaluation setup:
+  - `python manage.py seed_demo` is safe to repeat:
+    - It creates or updates the demo admin, auditor and technician from the `EVAL_*_USERNAME`
+      and `EVAL_*_PASSWORD` variables. Usernames are matched ignoring case, and the role and
+      active flag are reset.
+    - The password is changed only if it differs, and a change revokes that user's refresh
+      tokens.
+    - An account whose password variable is missing is skipped with a message. A password
+      that breaks the 12–128 / no-whitespace rule only produces a warning. Passwords are never
+      printed.
+  - Sample stock (`warehouse/seed.py`):
+    - It is written only when there are no pallets and no movements yet, so it never touches
+      real data and never duplicates. It also restores the layout and shuttle rows if any are
+      missing.
+    - Contents: 10 opening pallets loaded 8–20 days ago, then loads and unloads on each of the
+      last 7 UTC days (07:00–19:00, never after now) towards end-of-day targets
+      11, 12, 10, 13, 15, 14, 16.
+    - Products are synthetic, barcodes are EAN-13 in the internal-use range, and the sample
+      operations are attributed to the demo technician.
+    - A fixed random seed makes the output identical for the same seeding time.
+  - `python manage.py reset_demo --database-path <file> --yes` is the separate destructive
+    reset. It runs only on SQLite, only when the path matches the configured database, and
+    only with `--yes`. It deletes pallets and movements, keeps user accounts, then re-seeds.
+  - `evaluation.json`:
+    - env: `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS={ui_url}`,
+      `LOGIN_THROTTLE_RATE=1000/minute`;
+    - setup_commands: `seed_demo`;
+    - ready_path: `/health/`.
+  - CORS origins lose any trailing slash, and a local origin is allowed under both
+    `localhost` and `127.0.0.1`.
+  - 139 tests pass. An evaluator-style run worked end to end: fresh `SQLITE_PATH`,
+    migrate, seed twice, runserver, health, three logins, history matching the map, CORS
+    preflight, and no passwords in the logs.
+  - Sample history is anchored to the seeding time. On the hosted database it moves out of
+    the 7-day window about a week after seeding. Document this, or re-run `reset_demo`
+    locally (hosted Postgres can't be reset).
 
 ## In progress
 - —
 
 ## Todo
-6. `seed_demo` (idempotent), `evaluation.json`, optional SQLite-only reset
 7. README, fill DESIGN.md, hosted deploy

@@ -21,6 +21,22 @@ def env_list(environ, name, default=""):
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def cors_origins(environ, name="CORS_ALLOWED_ORIGINS"):
+    """Origins without trailing slashes (django-cors-headers rejects them). A loopback
+    origin is also allowed under its other name (localhost <-> 127.0.0.1), because the
+    browser may open the UI under either name."""
+    origins = []
+    for origin in env_list(environ, name):
+        origin = origin.rstrip("/")
+        variants = [origin]
+        if "://localhost" in origin:
+            variants.append(origin.replace("://localhost", "://127.0.0.1", 1))
+        elif "://127.0.0.1" in origin:
+            variants.append(origin.replace("://127.0.0.1", "://localhost", 1))
+        origins.extend(v for v in variants if v not in origins)
+    return origins
+
+
 def database_config(environ, base_dir):
     """Choose the default database.
 
