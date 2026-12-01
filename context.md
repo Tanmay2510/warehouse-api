@@ -179,12 +179,23 @@ on Postgres. Deadline: 2026-12-01 23:59.
   - Added a public `GET /` index.
   - Hosted mode was checked locally with `DATABASE_URL=sqlite:///…`: the startup sequence,
     static files, the HTTPS redirect and HSTS, and host filtering all worked.
+- Deployed (2026-12-01):
+  - Repository: https://github.com/Tanmay2510/warehouse-api (public).
+  - API: https://warehouse-api-gfal.onrender.com, running on Render's free web service and free
+    Postgres (the database expires 30 days after creation).
+  - Checked from outside:
+    - `/health/` returns 200, which confirms Postgres is reachable;
+    - `/` returns 200;
+    - HTTP redirects to HTTPS and HSTS is set;
+    - the uniform error JSON appears on 400, 401 and 404;
+    - foreign CORS origins are refused;
+    - static files are served.
 
 ## In progress
 - —
 
 ## Todo
-- Deploy (user): create the public GitHub repo, push, set up the Render Blueprint and enter the
-  hosted passwords. Then fill in the README links.
+- Hosted demo login (user): set all three `EVAL_*_PASSWORD` values in Render (the admin one was
+  still empty), then confirm the logins. Fill in the UI links in the README once the UI is deployed.
 - Check on hosted Postgres: race behaviour and the partial unique indexes.
 - Copy or link DESIGN.md into the UI repository and write AI_USAGE.md there.

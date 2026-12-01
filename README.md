@@ -7,7 +7,7 @@ live in the UI repository.
 | | |
 | --- | --- |
 | UI repository | _TODO: link_ |
-| Hosted API | _TODO: https://….onrender.com_ (health: `/health/`) |
+| Hosted API | https://warehouse-api-gfal.onrender.com (health: [`/health/`](https://warehouse-api-gfal.onrender.com/health/)) |
 | Hosted UI / login | _TODO: link_ |
 | Design notes (API side) | [DESIGN.md](DESIGN.md) |
 
