@@ -16,6 +16,17 @@ def health(request):
     return JsonResponse({"status": "ok"})
 
 
+@require_GET
+def index(request):
+    """Public landing response for the bare API URL (no data, no auth)."""
+    return JsonResponse({
+        "service": "warehouse-api",
+        "health": "/health/",
+        "auth": "/api/auth/token/",
+        "docs": "See README.md in the API repository.",
+    })
+
+
 # Non-DRF fallbacks (used when DEBUG is False) so even unknown URLs return the uniform shape.
 def not_found(request, exception=None):
     return JsonResponse(error_body("not_found", "Not found."), status=404)

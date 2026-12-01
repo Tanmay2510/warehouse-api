@@ -4,6 +4,7 @@ from django.urls import include, path
 from core import views as core_views
 
 urlpatterns = [
+    path("", core_views.index, name="index"),
     path("health/", core_views.health, name="health"),
     path("api/", include("accounts.urls")),
     path("api/", include("warehouse.urls")),

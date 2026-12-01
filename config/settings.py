@@ -34,6 +34,9 @@ if not SECRET_KEY:
     )
 
 ALLOWED_HOSTS = env_list(ENV, "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
+# Render injects the service's public hostname; accept it without hard-coding it.
+if ENV.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(ENV["RENDER_EXTERNAL_HOSTNAME"])
 
 # --- Applications -----------------------------------------------------------
 
@@ -152,6 +155,14 @@ if IS_HOSTED:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    # The platform's health check may call over plain HTTP inside its network.
+    SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+    # Short HSTS, no subdomains/preload: *.onrender.com is a shared parent domain.
+    SECURE_HSTS_SECONDS = 86400
+
+# Deliberate: HSTS subdomains/preload would be wrong on a shared provider domain.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 # --- I18N / static -----------------------------------------------------------
 
@@ -165,10 +176,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
-}
-
-MAILERS = {
-    "default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
 }
 
 LOGGING = {
